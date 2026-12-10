@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoresponder Trading – dokumentacja aplikacji REST API Allegro | Trading Corp</title>
+<meta name="description" content="Dokumentacja aplikacji Autoresponder Trading firmy Trading Corp, korzystającej z publicznego REST API Allegro.">
+<style>
+  :root { --txt:#1d2733; --muted:#5b6673; --line:#dfe4ea; --bg:#f6f8fa; --acc:#1f5fa8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--txt); background:#fff; }
+  header, main, footer { max-width:860px; margin:0 auto; padding:0 20px; }
+  header { padding-top:28px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  header .firm { font-weight:700; font-size:18px; letter-spacing:.3px; }
+  h1 { font-size:28px; margin:24px 0 4px; }
+  h2 { font-size:20px; margin:36px 0 10px; padding-top:8px; border-top:1px solid var(--line); }
+  .meta { color:var(--muted); font-size:14px; }
+  nav.toc { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:12px 20px; margin:24px 0; }
+  nav.toc ol { margin:6px 0; padding-left:20px; }
+  a { color:var(--acc); }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border:1px solid var(--line); vertical-align:top; }
+  th { background:var(--bg); width:32%; }
+  code, pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:14px; }
+  code { background:var(--bg); padding:1px 4px; border-radius:3px; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:12px; overflow-x:auto; }
+  footer { margin-top:48px; padding-top:16px; padding-bottom:40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="firm">Trading Corp</div>
+</header>
+
+<main>
+<h1>Autoresponder Trading</h1>
+<p class="meta">Aplikacja do publicznego REST API Allegro. Wersja 1.0.0. Dokumentacja zaktualizowana 10.12.2026.</p>
+
+<nav class="toc">
+  <strong>Spis treści</strong>
+  <ol>
+    <li><a href="#producent">Producent i kontakt</a></li>
+    <li><a href="#cel">Cel aplikacji</a></li>
+    <li><a href="#uzytkownicy">Użytkownicy</a></li>
+    <li><a href="#dzialanie">Działanie</a></li>
+    <li><a href="#autoryzacja">Autoryzacja</a></li>
+    <li><a href="#zasoby">Wykorzystywane zasoby API</a></li>
+    <li><a href="#scope">Uprawnienia (scope)</a></li>
+    <li><a href="#naglowki">Nagłówki i User-Agent</a></li>
+    <li><a href="#limity">Limity i obsługa błędów</a></li>
+    <li><a href="#dane">Bezpieczeństwo i dane</a></li>
+    <li><a href="#regulamin">Zgodność z regulaminem REST API</a></li>
+    <li><a href="#zmiany">Historia zmian</a></li>
+  </ol>
+</nav>
+
+<h2 id="producent">1. Producent i kontakt</h2>
+<table>
+  <tr><th>Nazwa aplikacji w Allegro</th><td>Autoresponder Trading</td></tr>
+  <tr><th>Producent i właściciel</th><td>Trading Corp. Michał Gryczewski</td></tr>
+  <tr><th>NIP</th><td>821-260-73-66</td></tr>
+  <tr><th>E-mail</th><td><a href="mailto:kontakttradingcorp@gmail.com">kontakttradingcorp@gmail.com</a></td></tr>
+</table>
+<p>Pytania o działanie aplikacji i zgłoszenia od Allegro prosimy kierować na powyższy adres e-mail.</p>
+
+<h2 id="cel">2. Cel aplikacji</h2>
+<p>Aplikacja wysyła kupującemu jedną automatyczną wiadomość o stałej treści. Wiadomość potwierdza, że zapytanie dotarło do sprzedawcy i że odpowie na nie pracownik. Aplikacja nie odpowiada merytorycznie, nie generuje treści (brak AI) i nie wysyła ofert ani reklam.</p>
+
+<h2 id="uzytkownicy">3. Użytkownicy</h2>
+<p>Z aplikacji korzysta wyłącznie właściciel i pracownicy firmy Trading Corp. Michał Gryczewski, tylko na kontach sprzedawcy należących do tej firmy:</p>
+<table>
+  <tr><th>Konta Allegro</th><td>tradingcorp<br>cubistore1</td></tr>
+</table>
+<p>Aplikacja nie jest udostępniana innym sprzedawcom ani sprzedawana.</p>
+
+<h2 id="dzialanie">4. Działanie</h2>
+<ul>
+  <li>Działa na serwerze hostingowym w Polsce i łączy się tylko z serwerami Allegro.</li>
+  <li>Sprawdza każde konto co 5 minut.</li>
+  <li>Odpowiada tylko wtedy, gdy ostatnią wiadomość w wątku napisał kupujący i w tym wątku nie wysłano jeszcze automatycznej odpowiedzi.</li>
+  <li>Pomija wiadomości sprzed podłączenia konta, komunikaty systemowe i zamknięte wątki.</li>
+  <li>Treść odpowiedzi i ustawienia są zmieniane w panelu chronionym hasłem.</li>
+</ul>
+
+<h2 id="autoryzacja">5. Autoryzacja (OAuth 2.0 Device Flow)</h2>
+<p>Właściciel konta zatwierdza dostęp w przeglądarce, wpisując kod wyświetlony przez aplikację. Aplikacja nie zna loginu ani hasła do Allegro. Token odświeża się automatycznie. Dostęp można w każdej chwili cofnąć w ustawieniach konta Allegro.</p>
+<pre>POST https://allegro.pl/auth/oauth/device
+POST https://allegro.pl/auth/oauth/token</pre>
+
+<h2 id="zasoby">6. Wykorzystywane zasoby API</h2>
+<table>
+  <tr><th>Zasób</th><th>Do czego</th></tr>
+  <tr><td><code>GET /me</code></td><td>Sprawdzenie, które konto zostało podłączone.</td></tr>
+  <tr><td><code>/messaging/threads</code>, <code>/messaging/threads/{id}/messages</code>, <code>/messaging/messages</code></td><td>Lista wątków Centrum Wiadomości, odczyt wiadomości i wysłanie odpowiedzi.</td></tr>
+  <tr><td><code>/sale/issues</code>, <code>/sale/issues/{id}/chat</code>, <code>/sale/issues/{id}/message</code></td><td>Lista zgłoszeń „Problem z zakupem” i reklamacji, odczyt czatu i wysłanie odpowiedzi.</td></tr>
+</table>
+
+<h2 id="scope">7. Uprawnienia (scope)</h2>
+<table>
+  <tr><th><code>allegro:api:messaging</code></th><td>Odczyt wiadomości i wysyłanie odpowiedzi.</td></tr>
+  <tr><th><code>allegro:api:disputes</code></th><td>Zgłoszenia „Problem z zakupem” i reklamacje.</td></tr>
+  <tr><th><code>allegro:api:profile:read</code></th><td>Odczyt loginu podłączonego konta.</td></tr>
+</table>
+<p>Aplikacja nie ma dostępu do ofert, zamówień, płatności, zwrotów, ustawień sprzedaży ani kampanii.</p>
+
+<h2 id="naglowki">8. Nagłówki i User-Agent</h2>
+<p>Każde zapytanie zawiera token w nagłówku <code>Authorization: Bearer</code>. Nagłówek <code>Accept</code> to <code>application/vnd.allegro.beta.v1+json</code> dla wiadomości i reklamacji oraz <code>application/vnd.allegro.public.v1+json</code> dla pozostałych zasobów.</p>
+<pre>User-Agent: Autoresponder-Trading/1.0.0 (+kontakttradingcorp@gmail.com)</pre>
+<p>Numer wersji w User-Agent zmieniamy przy każdym wydaniu.</p>
+
+<h2 id="limity">9. Limity i obsługa błędów</h2>
+<ul>
+  <li>Każde konto jest sprawdzane najwyżej raz na 5 minut. Jedno sprawdzenie pobiera ograniczoną liczbę stron listy wątków i wiadomości.</li>
+  <li>Działa jedna kopia aplikacji naraz (blokada pliku).</li>
+  <li><code>429</code>: aplikacja czeka tyle, ile podaje nagłówek <code>Retry-After</code>.</li>
+  <li><code>401</code>: jedno odświeżenie tokena. Gdy refresh token zostanie odrzucony, konto jest wstrzymywane do ponownej autoryzacji.</li>
+  <li><code>5xx</code> i błędy połączenia: do 3 ponowień.</li>
+  <li>Wysłane odpowiedzi są zapisywane, żeby nie wysłać duplikatu.</li>
+</ul>
+
+<h2 id="dane">10. Bezpieczeństwo i dane</h2>
+<ul>
+  <li>Klucze i tokeny leżą na serwerze, w plikach dostępnych tylko dla konta systemowego aplikacji.</li>
+  <li>Połączenia wyłącznie przez HTTPS.</li>
+  <li>Treść wiadomości kupujących nie jest zapisywana. Zapisujemy ID wątku, login kupującego, datę i status odpowiedzi. Ta historia jest usuwana po 90 dniach.</li>
+  <li>Panel nie jest indeksowany przez wyszukiwarki. Dane nie są przekazywane innym firmom ani używane do marketingu.</li>
+</ul>
+
+<h2 id="regulamin">11. Zgodność z regulaminem REST API</h2>
+<p>Aplikacja działa tylko na kontach właściciela, korzysta wyłącznie z publicznego REST API Allegro, wysyła poprawny User-Agent, przestrzega limitów, używa danych tylko do wysłania automatycznej odpowiedzi i chroni dane dostępowe.</p>
+
+<h2 id="zmiany">12. Historia zmian</h2>
+<table>
+  <tr><th>1.0.0, 10.12.2026</th><td>Rejestracja aplikacji w Allegro i pierwsza wersja.</td></tr>
+</table>
+</main>
+
+<footer>
+  Trading Corp. Michał Gryczewski, NIP 821-260-73-66, <a href="mailto:kontakttradingcorp@gmail.com">kontakttradingcorp@gmail.com</a>
+</footer>
+
+</body>
+</html>
